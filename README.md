@@ -1,5 +1,7 @@
 # StrokeCAD
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25104899.svg)](https://doi.org/10.5281/zenodo.25104899)
+
 Local web application to help analyse MRI of acute ischaemic stroke (DWI b1000, ADC, FLAIR), from patient
 registration to the physician's signed validation. It brings together the work of the group (ATISP Laboratory,
 ENET'Com, University of Sfax, Tunisia):
@@ -124,7 +126,12 @@ Technical validation: [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ## Citation
 
-If you use StrokeCAD or SymUNet++, please cite:
+If you use StrokeCAD, please cite the software (see also `CITATION.cff`):
+
+> F. Kallel. *StrokeCAD: local web application for acute ischaemic stroke MRI segmentation and validation*, v0.4.0,
+> 2026. doi:10.5281/zenodo.25104899.
+
+If you use SymUNet++, please cite:
 
 > F. Kallel. *Does Hemispheric-Asymmetry Gating Help 3D Stroke Lesion Segmentation? A Controlled Ablation against
 > nnU-Net with External Validation.* Submitted, 2026. Code: doi:10.5281/zenodo.25071104.

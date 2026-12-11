@@ -23,9 +23,12 @@ default model is `isles22_nnunet` (variable `STROKECAD_DEFAULT_MODEL`). The sequ
 Export on Kaggle (once):
 
 1. Import `tools/kaggle/15_strokecad_export_onnx.ipynb` into Kaggle; Settings: Accelerator **GPU T4**, Internet **on**.
-2. Add as inputs: the outputs of the nnU-Net training notebook (`checkpoint_final.pth` and `validation/` of the 5
-   folds), the output of the nnU-Net export notebook (`nnUNet_raw/Dataset822_ISLES22/imagesTr`) and the output of the
-   symmetry-filter notebook (`symfp/components.csv`, `symfp/dec_clf_all.csv`).
+2. Add as inputs: the outputs of the nnU-Net training notebooks (`checkpoint_final.pth` and `validation/` of the 5
+   folds) and the output of the symmetry-filter notebook (`symfp/components.csv`, `symfp/dec_clf_all.csv`; when
+   several versions are given, the one identical to `models/symfp/isles22_components_v4.csv` is used). Images in
+   nnU-Net format (`nnUNet_raw/Dataset822_ISLES22/imagesTr`) are optional: without them, the notebook downloads
+   ISLES-2022 and rebuilds the 6 validation subjects as the nnU-Net export did (native DWI, ADC resampled onto it,
+   FLAIR registered to it). The StrokeCAD code is taken from this repository at tag `v0.4.0`.
 3. Run all (about 40 to 60 min). Download `strokecad_models.zip` and `validation_report.json`.
 
 `model.json` holds:

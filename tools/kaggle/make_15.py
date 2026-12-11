@@ -4,8 +4,7 @@ retraining of the symmetry filter with Kaggle's scikit-learn (the version used f
 import json, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-EMBED = {p: open(os.path.join(ROOT, p)).read() for p in
-         ['backend/strokecad/engine/nnunet_np.py', 'tools/export_onnx.py', 'tools/validate_against_nnunet.py', 'tools/train_symfp.py']}
+REF = 'v0.4.0'  # tag of the StrokeCAD repository whose code is used (engine, export, validation)
 cells = []
 md = lambda s: cells.append({"cell_type": "markdown", "metadata": {}, "source": s})
 code = lambda s: cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s})
@@ -15,8 +14,10 @@ md("""# StrokeCAD — 15 Export ONNX des modèles nnU-Net et validation
 **Settings** : Accelerator **GPU T4** (pour nnU-Net de référence), Internet **on**.
 **Inputs** :
 1. les sorties du notebook **10** qui contiennent les poids des 5 plis (`nnUNet_results/Dataset822_ISLES22/.../fold_k/checkpoint_final.pth`) et leurs prédictions `validation/` ;
-2. la sortie du notebook **09** (images nnU-Net : `nnUNet_raw/Dataset822_ISLES22/imagesTr`) ;
-3. la sortie du notebook **14** v4 (`symfp/components.csv` et `symfp/dec_clf_all.csv`).
+2. facultatif : des images au format nnU-Net (`nnUNet_raw/Dataset822_ISLES22/imagesTr`). Sans elles, le notebook télécharge ISLES-2022 (Zenodo, ≈ 5 min) et reconstruit, pour les 6 sujets de la validation, les images exactement comme `scripts/prepare_nnunet.py` (notebook 09) : DWI natif, ADC rééchantillonné, FLAIR recalé sur le DWI ;
+3. la sortie du notebook **14** (`symfp/components.csv` et `symfp/dec_clf_all.csv`). Si plusieurs versions sont en input, celle dont `components.csv` est identique au fichier du dépôt (`models/symfp/isles22_components_v4.csv`) est retenue.
+
+Le code de StrokeCAD (moteur NumPy/ONNX, export, validation) est pris dans le dépôt public https://github.com/fathikallel1/strokecad, à la version """ + REF + """.
 
 Le notebook :
 - exporte chaque pli en ONNX (vérification ONNX/PyTorch sur une entrée aléatoire) ;
@@ -25,18 +26,15 @@ Le notebook :
 
 **À télécharger** : `strokecad_models.zip` (≈ 330 Mo : `isles22_nnunet/` + `symfp/`) et `validation_report.json`. Dans StrokeCAD, décompresser dans le dossier `models/`.""")
 
-code("""# 1. Dépendances et code StrokeCAD embarqué
+code("""# 1. Dépendances et code StrokeCAD (dépôt public, version fixée)
 import os, glob, json, shutil, subprocess, sys
 subprocess.run('pip install -q onnx onnxruntime nnunetv2 SimpleITK', shell=True)
 W = '/kaggle/working/strokecad'
-FILES = """ + repr(EMBED) + """
-for p, s in FILES.items():
-    os.makedirs(os.path.join(W, os.path.dirname(p)), exist_ok=True)
-    open(os.path.join(W, p), 'w').write(s)
-open(os.path.join(W, 'backend/strokecad/__init__.py'), 'w').close()
-open(os.path.join(W, 'backend/strokecad/engine/__init__.py'), 'w').close()
+REF = '""" + REF + """'
+shutil.rmtree(W, ignore_errors=True)
+subprocess.run(['git', 'clone', '-q', '--depth', '1', '--branch', REF, 'https://github.com/fathikallel1/strokecad', W], check=True)
 sys.path.insert(0, W + '/backend'); sys.path.insert(0, W + '/tools')
-print('ok')""")
+print('StrokeCAD', REF, subprocess.run(['git', '-C', W, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout)""")
 
 code("""# 2. Modèle nnU-Net (5 plis), orientation des images d'entraînement, données
 import SimpleITK as sitk
@@ -62,7 +60,31 @@ def code_of(path):
 orient = Counter(code_of(p) for k in VAL for p in glob.glob(VAL[k] + '/sub-*.nii.gz'))
 ORIENT = orient.most_common(1)[0][0]
 print('orientations ISLES :', dict(orient), '-> modèle exporté avec orientation', ORIENT)
-IMGS = os.path.dirname(glob.glob('/kaggle/input/**/nnUNet_raw/Dataset822_ISLES22/imagesTr/*_0000.nii.gz', recursive=True)[0])
+NEED = sorted(os.path.basename(p)[:-7] for p in glob.glob(VAL[0] + '/sub-*.nii.gz'))[:4] + \
+       sorted(os.path.basename(p)[:-7] for p in glob.glob(VAL[1] + '/sub-*.nii.gz'))[:2]
+hits = glob.glob('/kaggle/input/**/nnUNet_raw/Dataset822_ISLES22/imagesTr/*_0000.nii.gz', recursive=True)
+if hits:
+    IMGS = os.path.dirname(hits[0])
+else:
+    # Images nnU-Net reconstruites comme scripts/prepare_nnunet.py (notebook 09) : DWI natif, ADC rééchantillonné
+    # (linéaire) sur le DWI, FLAIR recalé sur le DWI (même recalage que SymUNet++)
+    from strokecad.engine.symunetpp_np import register_to
+    ISLES = '/tmp/isles22'
+    if len(glob.glob(f'{ISLES}/**/*_dwi.nii*', recursive=True)) != 250:
+        subprocess.run('wget -c -q --tries=20 --timeout=60 -O /tmp/ISLES-2022.zip "https://zenodo.org/records/7960856/files/ISLES-2022.zip?download=1"'
+                       ' && unzip -oq /tmp/ISLES-2022.zip -d /tmp/isles22 && rm /tmp/ISLES-2022.zip', shell=True, check=True)
+    IMGS = '/tmp/nnUNet_raw/Dataset822_ISLES22/imagesTr'
+    os.makedirs(IMGS, exist_ok=True)
+    first = lambda pat: (sorted(glob.glob(f'{ISLES}/**/{pat}', recursive=True)) or [None])[0]
+    for case in NEED:
+        dwi = sitk.ReadImage(first(f'{case}*_dwi.nii*'), sitk.sitkFloat32)
+        adc = sitk.Resample(sitk.ReadImage(first(f'{case}*_adc.nii*'), sitk.sitkFloat32), dwi, sitk.Transform(), sitk.sitkLinear)
+        fl = first(f'{case}*_FLAIR.nii*')
+        flair = register_to(dwi, sitk.ReadImage(fl, sitk.sitkFloat32)) if fl else adc * 0
+        for c, img in enumerate((dwi, adc, flair)):
+            sitk.WriteImage(img, f'{IMGS}/{case}_{c:04d}.nii.gz')
+        print('reconstruit :', case)
+assert all(os.path.exists(f'{IMGS}/{c}_0000.nii.gz') for c in NEED), 'images nnU-Net manquantes'
 print('images nnU-Net :', IMGS, len(glob.glob(IMGS + '/*_0000.nii.gz')))""")
 
 code("""# 3. Export ONNX des 5 plis
@@ -76,7 +98,7 @@ from nnunetv2.inference.predict_from_raw_data import nnUNetPredictor
 from nnunetv2.imageio.simpleitk_reader_writer import SimpleITKIO
 from strokecad.engine import nnunet_np as nn
 bundle = nn.load_bundle(OUT)
-report = {'orientation': ORIENT, 'A_single_fold': [], 'B_ensemble': []}
+report = {'orientation': ORIENT, 'images': IMGS, 'A_single_fold': [], 'B_ensemble': []}
 def dice(a, b):
     s = (a > 0).sum() + (b > 0).sum(); return 1.0 if s == 0 else 2 * ((a > 0) & (b > 0)).sum() / s
 def run(case, folds):
@@ -108,8 +130,14 @@ for case in sorted(os.path.basename(p)[:-7] for p in glob.glob(VAL[1] + '/sub-*.
 
 code("""# 6. Filtre de symétrie : réentraînement avec le scikit-learn de Kaggle et contrôle de reproduction de l'article
 import sklearn, pandas as pd
-comp = glob.glob('/kaggle/input/**/symfp/components.csv', recursive=True)[0]
-dec = glob.glob('/kaggle/input/**/symfp/dec_clf_all.csv', recursive=True)[0]
+import hashlib
+REF_SHA = 'c1ffa9e772c56a8222f1c7692bc8659a4deec394d2820ff486fa71bd266f9dae'  # models/symfp/isles22_components_v4.csv du dépôt
+cands = sorted(glob.glob('/kaggle/input/**/symfp/components.csv', recursive=True))
+shas = {c: hashlib.sha256(open(c, 'rb').read()).hexdigest() for c in cands}
+for c in cands: print('components.csv :', c, shas[c][:12], '<- version du dépôt' if shas[c] == REF_SHA else '')
+comp = next((c for c in cands if shas[c] == REF_SHA), cands[0])
+dec = os.path.join(os.path.dirname(comp), 'dec_clf_all.csv')
+print('retenu :', comp)
 !python {W}/tools/train_symfp.py --components {comp} --out /kaggle/working/models/symfp
 shutil.copy(comp, '/kaggle/working/models/symfp/isles22_components_v4.csv')
 from train_symfp import protected
