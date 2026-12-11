@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+node_modules/
+data/
+.venv/
+*.egg-info/
+*.tsbuildinfo
+# model weights are distributed as release assets, not in Git
+models/*/*.onnx
+models/*/validation_report.json
+models/isles22_nnunet/
+models/isles22_symunetpp/
+models/seals_deepisles/
+*.zip
