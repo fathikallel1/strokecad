@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "StrokeCAD: local web application for acute ischaemic stroke MRI segmentation and validation"
+authors:
+  - family-names: Kallel
+    given-names: Fathi
+    affiliation: "ATISP Laboratory, ENET'Com, University of Sfax, Tunisia"
+    orcid: "https://orcid.org/0000-0001-7986-8395"
+version: 0.4.0
+date-released: 2026-12-11
+doi: 10.5281/zenodo.25104899
+license: MIT
+repository-code: "https://github.com/fathikallel1/strokecad"
+keywords:
+  - stroke
+  - MRI
+  - lesion segmentation
+  - nnU-Net
+  - ONNX
+  - clinical decision support
