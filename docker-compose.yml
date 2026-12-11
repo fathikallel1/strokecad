@@ -1,0 +1,7 @@
+services:
+  strokecad:
+    build: .
+    ports: ["8770:8770"]
+    volumes: ["./data:/data"]
+    environment:
+      STROKECAD_INSTITUTION: ""

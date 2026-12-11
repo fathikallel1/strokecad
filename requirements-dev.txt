@@ -1,0 +1,9 @@
+-r requirements.txt
+pytest
+httpx
+# tools/export_onnx.py, tools/validate_against_nnunet.py, tools/train_symfp.py
+torch
+nnunetv2
+onnx
+pandas
+scikit-learn

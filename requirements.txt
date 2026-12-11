@@ -1,0 +1,12 @@
+# StrokeCAD runtime (no PyTorch needed)
+fastapi>=0.110
+uvicorn>=0.29
+sqlalchemy>=2.0
+python-multipart>=0.0.9
+numpy>=1.26
+scipy>=1.11
+scikit-image>=0.22
+SimpleITK>=2.3
+onnxruntime>=1.17
+reportlab>=4.0
+pillow>=10.0

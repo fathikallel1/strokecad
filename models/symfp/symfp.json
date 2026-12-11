@@ -1,0 +1,37 @@
+{
+ "features": [
+  "size_ml",
+  "z_rel",
+  "dist_edge_mm",
+  "dwi_z",
+  "adc_r",
+  "dwi_z_mirror",
+  "adc_r_mirror",
+  "dwi_asym",
+  "adc_asym",
+  "dwi_ratio",
+  "mirror_pred_frac",
+  "corr_mirror"
+ ],
+ "threshold": 0.16753159077456287,
+ "cap_ml": 0.152,
+ "budget": 0.02,
+ "sklearn_version": "1.9.1",
+ "training": {
+  "source": "isles22_components_v4.csv",
+  "sha256": "c1ffa9e772c56a8222f1c7692bc8659a4deec394d2820ff486fa71bd266f9dae",
+  "subjects": 247,
+  "components": 1817,
+  "tp": 1440,
+  "fp": 377
+ },
+ "oof_on_isles": {
+  "removed": 104,
+  "removed_fp": 76,
+  "removed_tp": 28
+ },
+ "reference": "Kallel F., Contralateral comparison for rejecting false-positive lesions in nnU-Net stroke segmentation (Clf-sym)",
+ "validated_for": [
+  "isles22_nnunet"
+ ]
+}
