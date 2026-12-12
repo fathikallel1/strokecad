@@ -47,6 +47,10 @@ ENET'Com, University of Sfax, Tunisia):
 
 The interface, server messages and reports are in **English (default) or French**.
 
+## Demo
+
+[Video, 2 min](https://github.com/fathikallel1/strokecad/releases/download/v0.4.1/StrokeCAD_demo_SOOP_sub-1672.mp4): a complete session on a real external patient (SOOP cohort, OpenNeuro ds004889, CC0, subject sub-1672, never seen by the models), from patient registration and MRI import to segmentation with nnU-Net (5 folds, 2-core CPU), the reading station, the preprocessing control, the signed validation and the PDF report. Against the expert mask: Dice 0.94 (34.7 vs 31.0 mL). This case was chosen because it is well segmented; the mean Dice of nnU-Net on the 200 SOOP subjects of the paper is 0.65–0.67.
+
 ## Install and run
 
 Requirement: Python 3.10 or later. The web interface is already built (`frontend/dist`); Node.js is not needed.
