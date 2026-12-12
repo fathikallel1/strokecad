@@ -9,8 +9,8 @@ ENET'Com, University of Sfax, Tunisia):
 - **3D segmentation of the infarct**, run on the CPU with ONNX Runtime (no GPU, no PyTorch, no Internet):
   - **nnU-Net v2** trained on ISLES-2022 (5 folds, DWI + ADC + FLAIR), the default model;
   - **SymUNet++**, a 3D UNet++ with hemispheric-asymmetry gates and a learned mid-sagittal alignment, from the
-    paper *Does Hemispheric-Asymmetry Gating Help 3D Stroke Lesion Segmentation? A Controlled Ablation against
-    nnU-Net with External Validation* (code: [fathikallel1/symunetpp](https://github.com/fathikallel1/symunetpp));
+    paper *Hemispheric-Asymmetry Gating for 3D Stroke Lesion Segmentation: A Controlled Ablation against
+    nnU-Net with External Validation and an Open-Source CPU Tool* (code: [fathikallel1/symunetpp](https://github.com/fathikallel1/symunetpp));
   - optionally **SEALS**, the ISLES'22 winner and one of the three DeepISLES models (public weights, Apache 2.0).
 - **Contralateral false-positive filter** ("Clf-sym"): each predicted component is compared with its mirror region
   after registering the image onto its flipped copy; components judged false are **proposed** for rejection, never
@@ -137,8 +137,8 @@ If you use StrokeCAD, please cite the software (see also `CITATION.cff`):
 
 If you use SymUNet++, please cite:
 
-> F. Kallel. *Does Hemispheric-Asymmetry Gating Help 3D Stroke Lesion Segmentation? A Controlled Ablation against
-> nnU-Net with External Validation.* Submitted, 2026. Code: doi:10.5281/zenodo.25071104.
+> F. Kallel. *Hemispheric-Asymmetry Gating for 3D Stroke Lesion Segmentation: A Controlled Ablation against
+> nnU-Net with External Validation and an Open-Source CPU Tool.* Submitted, 2026. Code: doi:10.5281/zenodo.25126222.
 
 nnU-Net: Isensee et al., *Nature Methods* 18, 203–211 (2021). ISLES-2022: Hernandez Petzsche et al., *Scientific
 Data* 9, 762 (2022). DeepISLES/SEALS: de la Rosa et al., *Nature Communications* 16, 7357 (2025).
