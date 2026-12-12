@@ -19,9 +19,17 @@ spacing 4.0 × 1.5 × 1.625 mm, patch 32 × 112 × 80), `PlainConvUNet` with ran
 - Two details of nnU-Net are reproduced on purpose: the Gaussian map is cast to float16 before its zeros are replaced,
   and patches are accumulated and folds averaged in float16 (option `exact=True`, default). Without this, logits
   differed by up to 0.7 at the corners of the image.
-- Validation on the real ISLES-2022 models (one fold against nnU-Net and against the cross-validation predictions,
-  then the 5-fold ensemble) is done by Kaggle notebook 15 and recorded in
-  `models/isles22_nnunet/validation_report.json`.
+- **Real models (Kaggle notebook 15, 11 December 2026).** The five nnU-Net folds of the paper (50 epochs) were exported
+  to ONNX; the largest ONNX/PyTorch logit difference per fold was 0.0005 to 0.0034 (random input). Images were rebuilt
+  from the native ISLES-2022 files as the nnU-Net export did (native DWI, ADC resampled onto it, FLAIR registered).
+  - (A) Fold 0, mirroring on, 4 of its test subjects: **1 differing voxel out of 3.6 million** against nnU-Net run on
+    the GPU (sub-strokecase0013, probability within 0.0002 of the threshold), and masks **identical** to the
+    cross-validation predictions used in the paper for all 4 subjects.
+  - (B) 5-fold ensemble (StrokeCAD's default) on 2 subjects: masks identical to nnU-Net.
+  - Time on Kaggle's CPU (4 cores): 34–39 s per examination for one fold, 168–202 s for the 5-fold ensemble.
+  - Symmetry filter retrained with scikit-learn 1.6.1: 100 % agreement with the paper's SOOP decisions (490 of 6,286
+    components removed in both).
+  - Details: `models/isles22_nnunet/validation_report.json` (in `strokecad_models.zip`).
 
 ## 1 bis. nnU-Net v1 path (models such as SEALS)
 

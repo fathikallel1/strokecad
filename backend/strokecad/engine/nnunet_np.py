@@ -247,6 +247,9 @@ class OnnxFolds:
     def __init__(self, bundle: ModelBundle, threads: int | None = None, folds: list | None = None):
         import onnxruntime as ort
         so = ort.SessionOptions()
+        # Without the arena, each session releases its activation buffers after every run: with 5 folds the arena
+        # otherwise keeps 5 sets of buffers and an analysis can exceed 8 GB of memory.
+        so.enable_cpu_mem_arena = False
         if threads:
             so.intra_op_num_threads = threads
         files = bundle.fold_files if folds is None else [f for f in bundle.fold_files
