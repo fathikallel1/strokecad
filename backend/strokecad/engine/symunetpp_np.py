@@ -1,8 +1,9 @@
 """SymUNet++ inference with NumPy/SciPy and ONNX Runtime (no PyTorch).
 
 Reproduces the preprocessing and inference of the SymUNet++ code (https://github.com/fathikallel1/symunetpp,
-release v1.0, MIT licence), used in: F. Kallel, "Does Hemispheric-Asymmetry Gating Help 3D Stroke Lesion
-Segmentation? A Controlled Ablation against nnU-Net with External Validation":
+release v1.0, MIT licence), used in: F. Kallel, "Hemispheric-Asymmetry Gating for 3D Stroke Lesion
+Segmentation: A Controlled Ablation against nnU-Net with External Validation and an
+Open-Source CPU Tool":
 
 LPS orientation -> ADC on the DWI grid, FLAIR registered to the DWI -> 1 mm isotropic (B-spline) -> clip >= 0 ->
 brain mask (thresholded DWI + ADC, largest component) -> z-score inside the brain (0.5-99.5th percentiles) ->
