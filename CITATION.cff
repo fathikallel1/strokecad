@@ -6,8 +6,8 @@ authors:
     given-names: Fathi
     affiliation: "ATISP Laboratory, ENET'Com, University of Sfax, Tunisia"
     orcid: "https://orcid.org/0000-0001-7986-8395"
-version: 0.4.0
-date-released: 2026-12-11
+version: 0.4.1
+date-released: 2026-12-12
 doi: 10.5281/zenodo.25104899
 license: MIT
 repository-code: "https://github.com/fathikallel1/strokecad"
