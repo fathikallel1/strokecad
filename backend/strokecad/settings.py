@@ -3,7 +3,7 @@ import os
 from dataclasses import dataclass, field
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 
 def _default_data():
